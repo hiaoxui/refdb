@@ -52,6 +52,7 @@ mapping = {
     'JMLR': 'Journal of Machine Learning Research',
     'KDD': 'International Conference on Knowledge Discovery and Data Mining',
     'LREC': 'Language Resources and Evaluation Conference',
+    'ML4H': 'Machine Learning for Health',
     'MLSLP': 'Symposium on Machine Learning in Speech and Language Processing',
     'MLSys': 'Annual Conference on Machine Learning and Systems',
     'NAACL': 'Conference of the North American Chapter of the Association for Computational Linguistics',
