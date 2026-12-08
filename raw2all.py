@@ -3,6 +3,7 @@ from pathlib import Path
 import traceback
 from copy import deepcopy
 from collections import defaultdict
+from shutil import copyfile
 
 import bibtexparser
 from bibtexparser.model import Entry, Field
@@ -216,8 +217,14 @@ def inspect(bib_db):
 
 
 def raw2all():
-    raw_path = './raw.bib'
-    bib_db = bibtexparser.parse_file(raw_path) # type: ignore
+    downloads_dir = Path.home() / 'win' / 'Downloads'
+    candidates = [downloads_dir / 'Exported Items.bib', Path('./raw.bib')]
+    raw_path = next((path for path in candidates if path.is_file()), None)
+    if raw_path is None:
+        paths = ', '.join(str(path) for path in candidates)
+        raise FileNotFoundError(f'No input bibliography found. Checked {paths}')
+
+    bib_db = bibtexparser.parse_file(str(raw_path)) # type: ignore
     # inspect(bib_db)
 
     new_entries = list()
@@ -235,8 +242,12 @@ def raw2all():
     if errored:
         print('Error when processing', ' '.join(errored))
 
-    write_bib(new_entries, Path('./ref.bib'))
+    ref_path = Path('./ref.bib')
+    write_bib(new_entries, ref_path)
     write_bib([entry for entry in new_entries if has_my_author(entry)], Path('./my.bib'))
+
+    if downloads_dir.is_dir() and downloads_dir.resolve() != ref_path.parent.resolve():
+        copyfile(ref_path, downloads_dir / ref_path.name)
 
 
 if __name__ == '__main__':
